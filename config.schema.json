@@ -1,0 +1,20 @@
+{
+  "pluginAlias": "TeslaEnergyGauges",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Virtual dials only. A value of 67°C represents 67%. Use a dedicated Energy room. Demo mode displays 0, 50 and 100 without connecting to Home Assistant.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {"title":"Name","type":"string","default":"Tesla Energy Gauges"},
+      "demo": {"title":"Demo mode (disable for live readings)","type":"boolean","default":true},
+      "url": {"title":"Home Assistant origin, including https://","type":"string"},
+      "battery": {"title":"Powerwall battery entity ID","type":"string"},
+      "reserve": {"title":"Backup reserve entity ID","type":"string"},
+      "vehicle": {"title":"Vehicle battery entity ID","type":"string"},
+      "interval": {"title":"Polling interval in seconds","type":"integer","default":60,"minimum":15,"maximum":900},
+      "tokenFile": {"title":"Optional absolute path to token file (never enter the token here)","type":"string"},
+      "allowLocalHttp": {"title":"Allow unencrypted HTTP to a private LAN address only","type":"boolean","default":false}
+    }
+  }
+}
