@@ -181,3 +181,15 @@ test('Live local readings, signed activity, precision, power units, missing read
   flipped.stop();
   assert.ok(calls.every(([id,m])=>id!==ids[1]&&m==='GET'));
 });
+
+test('Settings panel groups every option once and keeps polling numeric and bounded',()=>{
+  const {layout,schema:{properties}}=require('../config.schema.json');
+  assert.equal(layout.length,6);
+  assert.ok(layout.every(s=>s.title && s.expandable && s.type==='fieldset'));
+  assert.deepEqual(layout.filter(s=>s.expanded).map(s=>s.title),['General']);
+  const fields=layout.flatMap(s=>s.items);
+  assert.deepEqual(fields.map(f=>f.key ?? f).sort(),Object.keys(properties).sort());
+  assert.equal(fields.find(f=>f.key==='interval').type,'integer');
+  const {minimum,maximum,type}=properties.interval;
+  assert.deepEqual([minimum,maximum,type],[15,900,'integer']);
+});

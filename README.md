@@ -10,7 +10,7 @@ Up to four display-only virtual thermostats for Homebridge 2. In Celsius, 67°C 
 
 Home sees thermostats and may include them in climate summaries, Siri responses and scenes. Put them in a separate Energy room, exclude them from summaries where possible and keep them out of heating automations. Heating and cooling are display signals only. A dial change resets to the reading after about 250 ms. The plugin has no service calls or device controls.
 
-## Upgrade to 0.2.0
+## Upgrade to 0.2.1
 
 Keep the existing platform and child bridge settings. Run the following with the same account and npm installation as before, then restart Homebridge so it loads the new code.
 
@@ -18,7 +18,7 @@ Keep the existing platform and child bridge settings. Run the following with the
 npm install --global --omit=dev --ignore-scripts https://codeload.github.com/Makk1000/homebridge-tesla-energy-gauges/tar.gz/refs/heads/main
 ```
 
-Existing settings retain the original three dials and whole numbers by default. Confirm demo is off in live use. Configure the following options in Plugins → Tesla Energy Gauges and restart the child bridge after saving.
+Existing settings retain the original three dials and whole numbers by default. Confirm demo is off in live use. Open Plugins → Tesla Energy Gauges → Plugin Config. General opens first. Type a whole number from 15 to 900 in Polling interval (seconds). Click each heading to expand or collapse its settings. Collapsing a section leaves the gauge enabled. After changing visibility, save and restart Homebridge.
 
 | Option | Behaviour |
 |---|---|
@@ -54,7 +54,7 @@ Use the Homebridge host with Node 24 and the npm installation used by Homebridge
 
 ```sh
 npm pack --ignore-scripts
-npm install --global --ignore-scripts --omit=dev ./homebridge-tesla-energy-gauges-0.2.0.tgz
+npm install --global --ignore-scripts --omit=dev ./homebridge-tesla-energy-gauges-0.2.1.tgz
 ```
 
 Refresh the Homebridge UI. If needed, restart Homebridge for discovery. In Plugins, configure **Tesla Energy Gauges** with **Demo mode** enabled. Use the plugin's child bridge settings to give it a dedicated child bridge with its own unused port and unique username. Save and restart as prompted. Pair only the new child bridge in Apple Home using its QR code. Leave existing bridges and pairings intact.

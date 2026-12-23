@@ -2,39 +2,43 @@
   "pluginAlias": "TeslaEnergyGauges",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Virtual percentage dials. Heating means charging and cooling means Powerwall discharge. Hiding a dial removes it from Apple Home and can reset room or automation assignments.",
+  "headerDisplay": "Each dial shows a percentage in \u00b0C. Expand a section to edit its settings.",
   "schema": {
     "type": "object",
     "properties": {
       "name": {
-        "title": "Name",
+        "title": "Plugin name",
         "type": "string",
         "default": "Tesla Energy Gauges"
       },
       "demo": {
-        "title": "Demo mode (disable for live readings)",
+        "title": "Demo mode",
         "type": "boolean",
-        "default": true
+        "default": true,
+        "description": "Turn off for live Home Assistant readings."
       },
       "url": {
-        "title": "Home Assistant origin, including https://",
-        "type": "string"
+        "title": "Home Assistant URL",
+        "type": "string",
+        "description": "Include http:// or https:// and the port if needed. Leave out the API path."
       },
       "tokenFile": {
-        "title": "Optional absolute path to token file (never enter the token here)",
-        "type": "string"
+        "title": "Token file path",
+        "type": "string",
+        "description": "Enter the absolute path on the Homebridge host. Keep the token itself out of this form."
       },
       "allowLocalHttp": {
-        "title": "Allow unencrypted HTTP to a private LAN address only",
+        "title": "Allow unencrypted HTTP on the local network",
         "type": "boolean",
         "default": false
       },
       "interval": {
-        "title": "Polling interval in seconds",
+        "title": "Polling interval (seconds)",
         "type": "integer",
         "default": 60,
         "minimum": 15,
-        "maximum": 900
+        "maximum": 900,
+        "description": "Enter a whole number from 15 to 900."
       },
       "oneDecimal": {
         "title": "Show one decimal place",
@@ -47,25 +51,27 @@
         "default": true
       },
       "battery": {
-        "title": "Powerwall battery entity ID",
+        "title": "Battery level entity (%)",
         "type": "string"
       },
       "showPowerwallActivity": {
-        "title": "Show charging and discharge on Powerwall dial",
+        "title": "Show charging and discharging",
         "type": "boolean",
-        "default": false
+        "default": false,
+        "description": "Heating indicates charging. Cooling indicates discharge."
       },
       "powerwallPower": {
-        "title": "Signed Powerwall power sensor (W or kW)",
+        "title": "Signed battery power entity (W or kW)",
         "type": "string"
       },
       "positiveCharging": {
-        "title": "Positive power means charging (off means negative is charging)",
+        "title": "Positive power means charging",
         "type": "boolean",
-        "default": false
+        "default": false,
+        "description": "Leave off if the sensor reports negative power when charging."
       },
       "idleWatts": {
-        "title": "Idle threshold in watts",
+        "title": "Idle threshold (W)",
         "type": "number",
         "default": 50,
         "minimum": 0
@@ -76,7 +82,7 @@
         "default": true
       },
       "reserve": {
-        "title": "Backup reserve entity ID",
+        "title": "Backup reserve entity (%)",
         "type": "string"
       },
       "showVehicle": {
@@ -85,17 +91,18 @@
         "default": true
       },
       "vehicle": {
-        "title": "Vehicle battery entity ID",
+        "title": "Vehicle battery entity (%)",
         "type": "string"
       },
       "showVehicleActivity": {
-        "title": "Show charging on vehicle dial",
+        "title": "Show charging activity",
         "type": "boolean",
         "default": false
       },
       "vehicleCharging": {
-        "title": "Vehicle charging state (sensor or binary_sensor)",
-        "type": "string"
+        "title": "Charging state entity",
+        "type": "string",
+        "description": "Use a vehicle sensor or binary sensor that reports active charging."
       },
       "showSolar": {
         "title": "Show solar generation",
@@ -103,14 +110,92 @@
         "default": false
       },
       "solar": {
-        "title": "Solar production power sensor (W or kW)",
-        "type": "string"
+        "title": "Solar power entity (W or kW)",
+        "type": "string",
+        "description": "Use current generation from the inverter or meter."
       },
       "solarCapacityW": {
-        "title": "Installed solar array capacity in watts",
+        "title": "Installed array capacity (W)",
         "type": "number",
-        "minimum": 1
+        "minimum": 1,
+        "description": "Enter the combined rated power of all panels."
       }
     }
-  }
+  },
+  "layout": [
+    {
+      "type": "fieldset",
+      "title": "General",
+      "expandable": true,
+      "expanded": true,
+      "items": [
+        "name",
+        "demo",
+        {
+          "key": "interval",
+          "type": "integer"
+        },
+        "oneDecimal"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Home Assistant",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "url",
+        "tokenFile",
+        "allowLocalHttp"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Powerwall Battery",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "showBattery",
+        "battery",
+        "showPowerwallActivity",
+        "powerwallPower",
+        "positiveCharging",
+        "idleWatts"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Backup Reserve",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "showReserve",
+        "reserve"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Vehicle Battery",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "showVehicle",
+        "vehicle",
+        "showVehicleActivity",
+        "vehicleCharging"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Solar Generation",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "showSolar",
+        "solar",
+        "solarCapacityW"
+      ]
+    }
+  ],
+  "footerDisplay": "After changing gauge visibility, save and restart Homebridge. Hiding a gauge removes it from Apple Home and may reset room assignments and automations."
 }
