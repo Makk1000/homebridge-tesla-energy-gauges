@@ -11,7 +11,8 @@ const types = [
   ['solar', 'Solar Generation']
 ];
 
-const demo = { battery: 0, reserve: 50, vehicle: 100, solar: 62.5 };
+const solarMax = 101;
+const demo = { battery: 0, reserve: 50, vehicle: 100, solar: solarMax };
 const flags = { battery: 'showBattery', reserve: 'showReserve', vehicle: 'showVehicle', solar: 'showSolar' };
 
 function watts(body) {
@@ -26,7 +27,7 @@ function reading(body, key, options) {
   if (key === 'solar') {
     const power = watts(body);
     if (power === null) return null;
-    n = Math.max(0, Math.min(100, power / options.capacity * 100));
+    n = Math.max(0, Math.min(solarMax, power * solarMax / options.capacity));
   } else {
     if (body.attributes?.unit_of_measurement !== '%' || typeof body.state !== 'string' ||
         !/^\d+(?:\.\d+)?$/.test(body.state)) return null;
@@ -136,7 +137,7 @@ class Gauges {
     const { Service: S, Characteristic: C, HapStatusError, HAPStatus } = this.api.hap;
     a.getService(S.AccessoryInformation)
       .setCharacteristic(C.Manufacturer, 'Energy Gauges')
-      .setCharacteristic(C.Model, 'Virtual percentage dial')
+      .setCharacteristic(C.Model, key === 'solar' ? 'Solar generation dial' : 'Virtual percentage dial')
       .setCharacteristic(C.SerialNumber, 'EG-' + key)
       .setCharacteristic(C.FirmwareRevision, version);
     const service = a.getService(S.Thermostat) || a.addService(S.Thermostat, title);
@@ -148,7 +149,7 @@ class Gauges {
       return value;
     };
     for (const ch of [current,target]) {
-      ch.setProps({ minValue:0, maxValue:100, minStep:this.options.decimals ? 0.1 : 1 }).onGet(read);
+      ch.setProps({ minValue:0, maxValue:key === 'solar' ? solarMax : 100, minStep:this.options.decimals ? 0.1 : 1 }).onGet(read);
     }
     // HomeKit expects writable controls. Acknowledge locally and echo authoritative data.
     // Never use a set callback to contact Home Assistant.
@@ -237,7 +238,7 @@ class Gauges {
       clearTimeout(timer);
       if (!this.stopped) {
         if (failure && failure !== this.lastError) this.log.warn(failure);
-        if (!failure && this.lastError) this.log.info('All three percentage readings available again.');
+        if (!failure && this.lastError) this.log.info('All enabled readings available again.');
         this.lastError = failure;
         this.timer = setTimeout(() => this.poll(), interval * 1000);
         this.timer.unref();

@@ -1,16 +1,17 @@
 # Tesla Energy Gauges
 
-Up to four display-only virtual thermostats for Homebridge 2. In Celsius, 67°C means 67% charge. The plugin advertises a 0–100 range in whole degrees or tenths. Apple Home controls the layout and may limit the visible range. Try demo mode before connecting Home Assistant.
+Up to four display-only virtual thermostats for Homebridge 2. In Celsius, 67°C means 67% charge. Battery and reserve dials span 0–100°C. Solar spans 0–101°C. Each supports whole degrees or tenths. Apple Home controls the layout and may limit the visible range. Try demo mode before connecting Home Assistant.
 
 | Accessory | Live data | Demo |
 | --- | --- | --- |
 | Powerwall Battery | Current state of charge | 0°C |
 | Powerwall Backup Reserve | Configured reserve | 50°C |
 | Tesla Vehicle Battery | Current charge, independent of charge limit | 100°C |
+| Solar Generation | Instantaneous output scaled to array capacity | 101°C |
 
 Home sees thermostats and may include them in climate summaries, Siri responses and scenes. Put them in a separate Energy room, exclude them from summaries where possible and keep them out of heating automations. Heating and cooling are display signals only. A dial change resets to the reading after about 250 ms. The plugin has no service calls or device controls.
 
-## Upgrade to 0.2.1
+## Upgrade to 0.2.2
 
 Keep the existing platform and child bridge settings. Run the following with the same account and npm installation as before, then restart Homebridge so it loads the new code.
 
@@ -32,7 +33,7 @@ Existing settings retain the original three dials and whole numbers by default. 
 
 The current thermostat activity carries the charging indication. A target label such as “Heat to” alone does not indicate activity. Apple Home controls colours and labels. Check the first readings against the source. Charger load or plug presence can include preconditioning and cannot reliably establish vehicle charging. An unavailable activity reading reports an error for the mode characteristic. Turn the indicator off to use the percentage alone.
 
-Solar uses instantaneous generation in W or kW divided by the installed DC panel rating in watts, capped at 0–100%. Avoid daily energy in kWh, forecasts and net export. For example, 4 kW from an 8000 W array gives 50°C. Demo solar is 62.5 before rounding.
+From 0.2.2 the solar dial displays 101 × instantaneous generation / installed DC capacity, limited to 0–101°C. The sensor can report W or kW. Keep solarCapacityW in watts. On a 10,100 W array, 5.05 kW reads 50.5°C with tenths enabled and 10.1 kW reads 101°C. Check any automations using the previous solar scale. Avoid daily energy in kWh, forecasts and net export.
 
 Hidden dials and their indicators make no requests. Hiding removes the accessory from Apple Home. Re-enabling reuses its UUID but room assignments, names, scenes and automations may need restoring. Keep the child bridge paired. If settings fail validation, check the logs and correct the settings before expecting any change.
 
@@ -54,7 +55,7 @@ Use the Homebridge host with Node 24 and the npm installation used by Homebridge
 
 ```sh
 npm pack --ignore-scripts
-npm install --global --ignore-scripts --omit=dev ./homebridge-tesla-energy-gauges-0.2.1.tgz
+npm install --global --ignore-scripts --omit=dev ./homebridge-tesla-energy-gauges-0.2.2.tgz
 ```
 
 Refresh the Homebridge UI. If needed, restart Homebridge for discovery. In Plugins, configure **Tesla Energy Gauges** with **Demo mode** enabled. Use the plugin's child bridge settings to give it a dedicated child bridge with its own unused port and unique username. Save and restart as prompted. Pair only the new child bridge in Apple Home using its QR code. Leave existing bridges and pairings intact.

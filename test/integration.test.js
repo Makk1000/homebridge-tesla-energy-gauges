@@ -155,13 +155,13 @@ test('Live local readings, signed activity, precision, power units, missing read
   const mode='CurrentHeatingCoolingState', target='TargetHeatingCoolingState', temp='CurrentTemperature';
   const val=(i,key)=>b.ch(i,key).value;
   const refresh=async()=>{clearTimeout(b.obj.timer);await b.obj.poll()};
-  assert.deepEqual([val(0,temp),val(1,temp),val(2,temp)],[52.1,61,50]);
+  assert.deepEqual([val(0,temp),val(1,temp),val(2,temp)],[52.1,61,50.5]);
   assert.equal(b.ch(0,'TargetTemperature').props.minStep,0.1);
   assert.deepEqual([val(0,mode),val(1,mode)],[1,0]);
   assert.equal(calls.length,5);
   readings['sensor.pw']=['500','W']; readings['sensor.ev']=['Charging']; readings['sensor.pv']=['11500','W'];
   await refresh();
-  assert.deepEqual([val(0,mode),val(0,target),val(1,mode),val(2,temp)],[2,2,1,100]);
+  assert.deepEqual([val(0,mode),val(0,target),val(1,mode),val(2,temp)],[2,2,1,101]);
   await b.ch(0,target).handleSetRequest(1);
   await wait(320);
   assert.equal(val(0,target),2);
@@ -170,6 +170,14 @@ test('Live local readings, signed activity, precision, power units, missing read
   assert.deepEqual([val(0,mode),val(2,temp)],[0,0]);
   await assert.rejects(b.ch(1,mode).handleGetRequest());
   assert.equal(await b.ch(1,temp).handleGetRequest(),61);
+  for (const [state,unit,expected] of [['638','W',6.4],['10','kW',100],['10.1','kW',101]]) {
+    readings['sensor.pv']=[state,unit];
+    await refresh();
+    for (const key of [temp,'TargetTemperature']) {
+      assert.equal(val(2,key),expected);
+      assert.equal(await b.ch(2,key).handleGetRequest(),expected);
+    }
+  }
   readings['sensor.pv']=['20','kWh'];
   await refresh();
   await assert.rejects(b.ch(2,temp).handleGetRequest());
@@ -192,4 +200,24 @@ test('Settings panel groups every option once and keeps polling numeric and boun
   assert.equal(fields.find(f=>f.key==='interval').type,'integer');
   const {minimum,maximum,type}=properties.interval;
   assert.deepEqual([minimum,maximum,type],[15,900,'integer']);
+});
+
+test('Cached solar dial upgrades to 101 without changing the three percentage ranges',async()=>{
+  const first=boot({demo:true,showSolar:true});
+  const A=first.api.platformAccessory;
+  const keys=['CurrentTemperature','TargetTemperature'];
+  for(const key of keys) first.ch(3,key).updateValue(100).setProps({maxValue:100});
+  first.stop();
+  const cache=first.added.map(a=>A.deserialize(A.serialize(a)));
+  const b=boot({demo:true,showSolar:true,oneDecimal:true},cache);
+  assert.equal(b.added.length,0);
+  assert.equal(b.removed.length,0);
+  for(let i=0;i<4;i++) for(const key of keys){
+    const ch=b.ch(i,key);
+    ch.iid=2+i*2+keys.indexOf(key);
+    const spec=ch.internalHAPRepresentation();
+    assert.deepEqual([spec.minValue,spec.maxValue,spec.minStep],[0,i===3?101:100,0.1]);
+    if(i===3) assert.equal(await ch.handleGetRequest(),101);
+  }
+  b.stop();
 });

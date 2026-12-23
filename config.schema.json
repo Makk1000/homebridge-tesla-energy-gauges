@@ -2,7 +2,7 @@
   "pluginAlias": "TeslaEnergyGauges",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Each dial shows a percentage in \u00b0C. Expand a section to edit its settings.",
+  "headerDisplay": "Battery and reserve dials show percentages. Solar generation reaches 101\u00b0C at full array capacity.",
   "schema": {
     "type": "object",
     "properties": {
@@ -118,7 +118,7 @@
         "title": "Installed array capacity (W)",
         "type": "number",
         "minimum": 1,
-        "description": "Enter the combined rated power of all panels."
+        "description": "Enter the combined panel rating in watts. At 10,100 W each degree represents 100 W."
       }
     }
   },
