@@ -1,6 +1,6 @@
 # Tesla Energy Gauges
 
-Three display-only virtual thermostats for Homebridge 2. In Celsius, 67°C means 67% charge. The plugin advertises a 0–100 range in whole degrees. Apple Home controls the layout and may limit the visible range. Try demo mode before connecting Home Assistant.
+Up to four display-only virtual thermostats for Homebridge 2. In Celsius, 67°C means 67% charge. The plugin advertises a 0–100 range in whole degrees or tenths. Apple Home controls the layout and may limit the visible range. Try demo mode before connecting Home Assistant.
 
 | Accessory | Live data | Demo |
 | --- | --- | --- |
@@ -8,15 +8,53 @@ Three display-only virtual thermostats for Homebridge 2. In Celsius, 67°C means
 | Powerwall Backup Reserve | Configured reserve | 50°C |
 | Tesla Vehicle Battery | Current charge, independent of charge limit | 100°C |
 
-Home sees thermostats and may include them in climate summaries, Siri responses and scenes. Put them in a separate Energy room, exclude them from summaries where possible and keep them out of heating automations. Heat mode is virtual and the heating state stays off. A dial change resets to the reading after about 250 ms. The plugin has no service calls or device controls.
+Home sees thermostats and may include them in climate summaries, Siri responses and scenes. Put them in a separate Energy room, exclude them from summaries where possible and keep them out of heating automations. Heating and cooling are display signals only. A dial change resets to the reading after about 250 ms. The plugin has no service calls or device controls.
+
+## Upgrade to 0.2.0
+
+Keep the existing platform and child bridge settings. Run the following with the same account and npm installation as before, then restart Homebridge so it loads the new code.
+
+```sh
+npm install --global --omit=dev --ignore-scripts https://codeload.github.com/Makk1000/homebridge-tesla-energy-gauges/tar.gz/refs/heads/main
+```
+
+Existing settings retain the original three dials and whole numbers by default. Confirm demo is off in live use. Configure the following options in Plugins → Tesla Energy Gauges and restart the child bridge after saving.
+
+| Option | Behaviour |
+|---|---|
+| showBattery, showReserve, showVehicle | Each defaults on. Turn one off to unregister only that dial. |
+| showSolar | Defaults off. Supply solar and solarCapacityW before enabling. |
+| oneDecimal | Show tenths across the dials. Home controls the final formatting. |
+| showPowerwallActivity | Use powerwallPower, a signed sensor in W or kW. Heating means charging, cooling means discharging. |
+| positiveCharging | Enable if the sensor is positive during known charging. Default assumes negative charging. |
+| idleWatts | Magnitudes up to this many watts appear idle. Default 50 W. |
+| showVehicleActivity | Use vehicleCharging, a vehicle status sensor reporting Charging or a binary_sensor on only during charging. |
+
+The current thermostat activity carries the charging indication. A target label such as “Heat to” alone does not indicate activity. Apple Home controls colours and labels. Check the first readings against the source. Charger load or plug presence can include preconditioning and cannot reliably establish vehicle charging. An unavailable activity reading reports an error for the mode characteristic. Turn the indicator off to use the percentage alone.
+
+Solar uses instantaneous generation in W or kW divided by the installed DC panel rating in watts, capped at 0–100%. Avoid daily energy in kWh, forecasts and net export. For example, 4 kW from an 8000 W array gives 50°C. Demo solar is 62.5 before rounding.
+
+Hidden dials and their indicators make no requests. Hiding removes the accessory from Apple Home. Re-enabling reuses its UUID but room assignments, names, scenes and automations may need restoring. Keep the child bridge paired. If settings fail validation, check the logs and correct the settings before expecting any change.
+
+### Find local sources
+
+In Home Assistant Developer Tools → Template, run this read-only template locally. It lists candidate power and charging entities without requesting credentials.
+
+```jinja
+{% for e in states if e.domain in ['sensor','binary_sensor'] %}
+{% if (e.attributes.get('unit_of_measurement') in ['W','kW'] and e.entity_id | regex_search('solar|battery|powerwall|photovoltaic|_pv_')) or e.entity_id | regex_search('charging_state|_charging$|charge_state') %}
+{{ e.entity_id }} = {{ e.state }} {{ e.attributes.get('unit_of_measurement','') }}
+{% endif %}
+{% endfor %}
+```
 
 ## Install on macOS
 
-Use the Homebridge host with Node 24 and the npm installation used by Homebridge. Back up your Homebridge configuration first. While signed into GitHub, download this private repository via Code → Download ZIP. Extract it, open Terminal in the extracted folder and run the following.
+Use the Homebridge host with Node 24 and the npm installation used by Homebridge. Back up your Homebridge configuration first. While signed into GitHub, download this repository via Code → Download ZIP. Extract it, open Terminal in the extracted folder and run the following.
 
 ```sh
 npm pack --ignore-scripts
-npm install --global --ignore-scripts --omit=dev ./homebridge-tesla-energy-gauges-0.1.0.tgz
+npm install --global --ignore-scripts --omit=dev ./homebridge-tesla-energy-gauges-0.2.0.tgz
 ```
 
 Refresh the Homebridge UI. If needed, restart Homebridge for discovery. In Plugins, configure **Tesla Energy Gauges** with **Demo mode** enabled. Use the plugin's child bridge settings to give it a dedicated child bridge with its own unused port and unique username. Save and restart as prompted. Pair only the new child bridge in Apple Home using its QR code. Leave existing bridges and pairings intact.
@@ -57,7 +95,7 @@ Use the plugin settings to disable Demo mode and enter the HTTPS origin and thre
 
 The default token path is ~/.tesla-energy-gauges/token under the service account. Set tokenFile to an absolute path if needed. Use a regular file with mode 600. Leave allowLocalHttp off to protect the token in transit.
 
-Restart the child bridge and compare all three values against Home Assistant. The plugin rounds to whole percentages and polls every 60 seconds by default (15–900 seconds supported). Each poll uses three authenticated GET requests to /api/states/{entity_id} with redirects blocked. An invalid or missing reading reports a communication error until a valid reading returns. A valid reading can still be old if the upstream sensor is stale.
+Restart the child bridge and compare all three values against Home Assistant. The plugin rounds to whole percentages and polls every 60 seconds by default (15–900 seconds supported). Each poll uses authenticated GET requests for enabled sources only to /api/states/{entity_id} with redirects blocked. An invalid or missing reading reports a communication error until a valid reading returns. A valid reading can still be old if the upstream sensor is stale.
 
 ## Removal and tests
 

@@ -2,19 +2,115 @@
   "pluginAlias": "TeslaEnergyGauges",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Virtual dials only. A value of 67°C represents 67%. Use a dedicated Energy room. Demo mode displays 0, 50 and 100 without connecting to Home Assistant.",
+  "headerDisplay": "Virtual percentage dials. Heating means charging and cooling means Powerwall discharge. Hiding a dial removes it from Apple Home and can reset room or automation assignments.",
   "schema": {
     "type": "object",
     "properties": {
-      "name": {"title":"Name","type":"string","default":"Tesla Energy Gauges"},
-      "demo": {"title":"Demo mode (disable for live readings)","type":"boolean","default":true},
-      "url": {"title":"Home Assistant origin, including https://","type":"string"},
-      "battery": {"title":"Powerwall battery entity ID","type":"string"},
-      "reserve": {"title":"Backup reserve entity ID","type":"string"},
-      "vehicle": {"title":"Vehicle battery entity ID","type":"string"},
-      "interval": {"title":"Polling interval in seconds","type":"integer","default":60,"minimum":15,"maximum":900},
-      "tokenFile": {"title":"Optional absolute path to token file (never enter the token here)","type":"string"},
-      "allowLocalHttp": {"title":"Allow unencrypted HTTP to a private LAN address only","type":"boolean","default":false}
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Tesla Energy Gauges"
+      },
+      "demo": {
+        "title": "Demo mode (disable for live readings)",
+        "type": "boolean",
+        "default": true
+      },
+      "url": {
+        "title": "Home Assistant origin, including https://",
+        "type": "string"
+      },
+      "tokenFile": {
+        "title": "Optional absolute path to token file (never enter the token here)",
+        "type": "string"
+      },
+      "allowLocalHttp": {
+        "title": "Allow unencrypted HTTP to a private LAN address only",
+        "type": "boolean",
+        "default": false
+      },
+      "interval": {
+        "title": "Polling interval in seconds",
+        "type": "integer",
+        "default": 60,
+        "minimum": 15,
+        "maximum": 900
+      },
+      "oneDecimal": {
+        "title": "Show one decimal place",
+        "type": "boolean",
+        "default": false
+      },
+      "showBattery": {
+        "title": "Show Powerwall battery",
+        "type": "boolean",
+        "default": true
+      },
+      "battery": {
+        "title": "Powerwall battery entity ID",
+        "type": "string"
+      },
+      "showPowerwallActivity": {
+        "title": "Show charging and discharge on Powerwall dial",
+        "type": "boolean",
+        "default": false
+      },
+      "powerwallPower": {
+        "title": "Signed Powerwall power sensor (W or kW)",
+        "type": "string"
+      },
+      "positiveCharging": {
+        "title": "Positive power means charging (off means negative is charging)",
+        "type": "boolean",
+        "default": false
+      },
+      "idleWatts": {
+        "title": "Idle threshold in watts",
+        "type": "number",
+        "default": 50,
+        "minimum": 0
+      },
+      "showReserve": {
+        "title": "Show backup reserve",
+        "type": "boolean",
+        "default": true
+      },
+      "reserve": {
+        "title": "Backup reserve entity ID",
+        "type": "string"
+      },
+      "showVehicle": {
+        "title": "Show vehicle battery",
+        "type": "boolean",
+        "default": true
+      },
+      "vehicle": {
+        "title": "Vehicle battery entity ID",
+        "type": "string"
+      },
+      "showVehicleActivity": {
+        "title": "Show charging on vehicle dial",
+        "type": "boolean",
+        "default": false
+      },
+      "vehicleCharging": {
+        "title": "Vehicle charging state (sensor or binary_sensor)",
+        "type": "string"
+      },
+      "showSolar": {
+        "title": "Show solar generation",
+        "type": "boolean",
+        "default": false
+      },
+      "solar": {
+        "title": "Solar production power sensor (W or kW)",
+        "type": "string"
+      },
+      "solarCapacityW": {
+        "title": "Installed solar array capacity in watts",
+        "type": "number",
+        "minimum": 1
+      }
     }
   }
 }

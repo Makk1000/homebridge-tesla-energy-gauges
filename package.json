@@ -1,8 +1,8 @@
 {
   "name": "homebridge-tesla-energy-gauges",
   "displayName": "Tesla Energy Gauges",
-  "version": "0.1.0",
-  "description": "Display three Home Assistant percentages on virtual HomeKit thermostat dials.",
+  "version": "0.2.0",
+  "description": "Home Assistant battery, charging and solar readings on virtual HomeKit thermostat dials.",
   "private": true,
   "license": "UNLICENSED",
   "keywords": [
