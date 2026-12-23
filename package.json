@@ -1,0 +1,31 @@
+{
+  "name": "homebridge-tesla-energy-gauges",
+  "displayName": "Tesla Energy Gauges",
+  "version": "0.1.0",
+  "description": "Display three Home Assistant percentages on virtual HomeKit thermostat dials.",
+  "private": true,
+  "license": "UNLICENSED",
+  "keywords": [
+    "homebridge-plugin"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24 || ^26",
+    "homebridge": "^2.0.0"
+  },
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "files": [
+    "index.js",
+    "config.schema.json",
+    "README.md"
+  ],
+  "devDependencies": {
+    "homebridge": "2.5.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Makk1000/homebridge-tesla-energy-gauges.git"
+  }
+}
